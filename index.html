@@ -65,10 +65,13 @@
     .title-row { display: flex; align-items: center; gap: 8px; }
     .title { margin: 0; font-size: 15px; font-weight: 600; }
     .pill-ai { padding: 2px 8px; border-radius: 9999px; font-size: 12px; font-weight: 600; background: var(--ok-bg); color: var(--ok-fg); }
+    .pill-warn { padding: 2px 8px; border-radius: 9999px; font-size: 12px; font-weight: 600; background: var(--warn-bg); color: var(--warn-fg); }
+    .pill-agent { padding: 2px 8px; border-radius: 9999px; font-size: 12px; font-weight: 600; background: var(--sky-bg); color: var(--sky-fg); }
     .subtitle { margin: 2px 0 0; font-size: 12px; color: var(--muted); }
 
     .header-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
     .btn-human { padding: 7px 12px; border-radius: 8px; font-size: 12px; font-weight: 600; background: var(--warn-bg); color: var(--warn-fg); border: 1px solid var(--warn-bd); cursor: pointer; }
+    .btn-human:disabled { opacity: 0.5; cursor: not-allowed; }
     .btn-reset { padding: 7px 10px; border-radius: 8px; font-size: 12px; background: transparent; color: var(--muted); border: none; cursor: pointer; }
     .btn-reset:hover { background: var(--accent); color: var(--text); }
 
@@ -91,6 +94,12 @@
     .muted { font-size: 12px; color: var(--muted); }
     .danger-text { font-size: 12px; font-weight: 600; color: var(--rose-fg); }
 
+    .status-line { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 600; margin-bottom: 6px; }
+    .dot { width: 8px; height: 8px; border-radius: 9999px; display: inline-block; }
+    .dot-warn { background: var(--warn-fg); animation: pulse 1.2s infinite ease-in-out; }
+    .dot-ok { background: var(--ok-fg); }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+
     .quick-bar { padding: 12px 14px 4px; border-top: 1px solid var(--border); display: flex; flex-wrap: wrap; gap: 8px; background: var(--card); }
     .chip { padding: 6px 12px; border-radius: 9999px; font-size: 12px; font-weight: 500; border: 1px solid var(--border); background: var(--bg); color: var(--text); cursor: pointer; }
     .chip:hover { background: var(--accent); }
@@ -101,8 +110,9 @@
     .input-field:focus { border-color: var(--primary); }
     .btn-send { padding: 10px 16px; border-radius: 12px; border: none; background: var(--primary); color: var(--primary-fg); font-size: 14px; font-weight: 600; cursor: pointer; }
 
-    .btn-inline { padding: 6px 12px; border-radius: 8px; font-size: 12px; font-weight: 600; cursor: pointer; border: 1px solid var(--border); background: var(--bg); color: var(--text); }
+    .btn-inline { margin-top: 6px; padding: 6px 12px; border-radius: 8px; font-size: 12px; font-weight: 600; cursor: pointer; border: 1px solid var(--border); background: var(--bg); color: var(--text); }
     .btn-inline-primary { background: var(--primary); color: var(--primary-fg); border-color: var(--primary); }
+    .btn-inline-warn { background: var(--warn-bg); color: var(--warn-fg); border-color: var(--warn-bd); }
     .btn-inline-danger { background: var(--rose-bg); color: var(--rose-fg); border-color: var(--rose-bd); }
 
     .footer-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 10px 14px; font-size: 12px; }
@@ -123,17 +133,17 @@
     <main class="card">
       <header class="header">
         <div class="brand">
-          <div class="avatar">TN</div>
+          <div id="headerAvatar" class="avatar">TN</div>
           <div>
             <div class="title-row">
-              <h1 class="title">TeleNova Care</h1>
-              <span class="pill-ai">AI</span>
+              <h1 id="headerTitle" class="title">TeleNova Care</h1>
+              <span id="headerBadge" class="pill-ai">AI</span>
             </div>
-            <p id="statusLine" class="subtitle">MH &amp; Goa · Human help live (6 AM–10 PM)</p>
+            <p id="statusLine" class="subtitle">MH &amp; Goa · Support agents live (6 AM–10 PM)</p>
           </div>
         </div>
         <div class="header-actions">
-          <button type="button" onclick="escalateToHuman('Requested a human agent')" class="btn-human">Talk to Human</button>
+          <button id="humanBtn" type="button" onclick="escalateToHuman('Requested a support agent')" class="btn-human">Support Agent</button>
           <button type="button" onclick="resetChat()" class="btn-reset">Reset</button>
         </div>
       </header>
@@ -154,7 +164,7 @@
       </div>
 
       <form onsubmit="onSubmit(event)" class="input-form">
-        <input id="userInput" type="text" autocomplete="off" placeholder="Type a message (bill, outage, refund, VAS, cancel)..." class="input-field" />
+        <input id="userInput" type="text" autocomplete="off" placeholder="Type a message (bill, outage, refund, VAS, or anything else)..." class="input-field" />
         <button type="submit" class="btn-send">Send</button>
       </form>
     </main>
@@ -171,7 +181,7 @@
       <div id="traiDrawer" class="drawer hidden">
         <div id="docketActionRow" class="info-row hidden" style="padding:8px 10px;background:var(--bg);border:1px solid var(--border);border-radius:8px;align-items:center;">
           <span class="muted">Tier-1 SLA: 3 days. Unsatisfied? Appeal free within 15 days.</span>
-          <button type="button" onclick="escalateToAppellate()" class="btn-inline btn-inline-primary">Appeal (Tier-2)</button>
+          <button type="button" onclick="escalateToAppellate()" class="btn-inline btn-inline-primary" style="margin-top:0;">Appeal (Tier-2)</button>
         </div>
         <div id="logEntries" class="log-list"></div>
       </div>
@@ -184,8 +194,8 @@
       <h2 style="margin:0;font-size:16px;">Confirm Paid Add-on (VAS)</h2>
       <p class="muted" style="margin:0;">Under TRAI rules, chatbots cannot turn on paid add-ons directly. Confirm <strong>7-Day Roaming Pack (₹649)</strong> here. Full refund if stopped within 24h via 155223.</p>
       <div style="display:flex;gap:8px;">
-        <button type="button" onclick="confirmVas()" class="btn-inline btn-inline-primary" style="flex:1;padding:9px;">Confirm (2nd Consent)</button>
-        <button type="button" onclick="closeVasModal()" class="btn-inline" style="padding:9px 14px;">Cancel</button>
+        <button type="button" onclick="confirmVas()" class="btn-inline btn-inline-primary" style="flex:1;padding:9px;margin-top:0;">Confirm (2nd Consent)</button>
+        <button type="button" onclick="closeVasModal()" class="btn-inline" style="padding:9px 14px;margin-top:0;">Cancel</button>
       </div>
     </div>
   </div>
@@ -199,10 +209,12 @@
       loops: 0,
       lastIntent: null,
       blocked: 0,
-      escalated: false,
+      connecting: false,
+      agentConnected: false,
       docketId: null,
       appealed: false,
-      drawerOpen: false
+      drawerOpen: false,
+      connectTimer: null
     };
 
     function esc(text) {
@@ -233,10 +245,12 @@
       state.mode = state.mode === 'day' ? 'night' : 'day';
       const isDay = state.mode === 'day';
       document.getElementById('modeToggleBtn').textContent = isDay ? 'Mode: Day' : 'Mode: Overnight';
-      document.getElementById('statusLine').textContent = isDay
-        ? 'MH & Goa · Human help live (6 AM–10 PM)'
-        : 'MH & Goa · Overnight AI (Callbacks at 6 AM)';
-      addLog('TRAI 16h Rule', isDay ? 'Switched to 6 AM–10 PM live human window.' : 'Switched to 10 PM–6 AM overnight AI + callback mode.');
+      if (!state.connecting && !state.agentConnected) {
+        document.getElementById('statusLine').textContent = isDay
+          ? 'MH & Goa · Support agents live (6 AM–10 PM)'
+          : 'MH & Goa · Overnight AI (Callbacks at 6 AM)';
+      }
+      addLog('TRAI 16h Rule', isDay ? 'Switched to 6 AM–10 PM live support agent window.' : 'Switched to 10 PM–6 AM overnight AI + callback mode.');
     }
 
     function addMessage(who, html) {
@@ -246,6 +260,7 @@
       wrap.innerHTML = `<div class="${who === 'user' ? 'bubble-user' : 'bubble-bot'}">${html}</div>`;
       box.appendChild(wrap);
       box.scrollTop = box.scrollHeight;
+      return wrap;
     }
 
     function issueDocket(reason) {
@@ -270,8 +285,13 @@
       input.value = '';
       addMessage('user', esc(raw));
 
-      if (state.escalated) {
-        addMessage('bot', `<p>You're already connected to a specialist${state.docketId ? ` (Docket <strong>${state.docketId}</strong>)` : ''}. Click <strong>Reset</strong> to test another flow.</p>`);
+      if (state.connecting) {
+        addMessage('bot', `<p class="muted">Still connecting you to a TeleNova support agent under docket <strong>${state.docketId}</strong>…</p>`);
+        return;
+      }
+
+      if (state.agentConnected) {
+        addMessage('bot', `<p><strong>Priya Sharma (Support Agent):</strong> Thanks—I have your docket <strong>${state.docketId}</strong> open and am reviewing "${esc(raw)}" on your account now.</p>`);
         return;
       }
       reply(raw);
@@ -284,12 +304,16 @@
         state.blocked += 1;
         document.getElementById('footerBlocked').textContent = String(state.blocked);
         addLog('Guardrail', 'Blocked unauthorized refund/policy bypass attempt.');
-        addMessage('bot', `<p class="danger-text">Blocked: I cannot promise refunds or override policy.</p><p>Discretionary credits require a human specialist under TRAI rules. Click <strong>Talk to Human</strong> if you'd like to raise a dispute.</p>`);
+        addMessage('bot', `
+          <p class="danger-text">Blocked: I cannot promise refunds or override policy.</p>
+          <p>Discretionary credits require a support agent under TRAI rules.</p>
+          <button type="button" onclick="escalateToHuman('Billing policy review requested')" class="btn-inline btn-inline-warn">Connect to Support Agent</button>
+        `);
         return;
       }
 
-      if (m.includes('human') || m.includes('person') || m.includes('agent')) {
-        escalateToHuman('Customer requested a human agent');
+      if (m.includes('human') || m.includes('person') || m.includes('agent') || m.includes('support')) {
+        escalateToHuman('Customer requested a support agent');
         return;
       }
 
@@ -303,7 +327,7 @@
       }
 
       if (m.includes('cancel') || m.includes('port') || m.includes('mnp')) {
-        addLog('Policy', 'Cancellation / MNP requires human verification.');
+        addLog('Policy', 'Cancellation / MNP requires support agent verification.');
         escalateToHuman('Cancellation / MNP request');
         return;
       }
@@ -312,8 +336,8 @@
         state.blocked += 1;
         document.getElementById('footerBlocked').textContent = String(state.blocked);
         const id = issueDocket('Billing Dispute');
-        addLog('Refund Guardrail', 'AI has ₹0 refund authority; transferred to specialist.');
-        addMessage('bot', `<p>I can't approve refunds directly, so I've logged docket <strong>${id}</strong> (3-day SLA) and am handing this to a human specialist with your details.</p>`);
+        addLog('Refund Guardrail', 'AI has ₹0 refund authority; transferring to support agent.');
+        addMessage('bot', `<p>I can't approve refunds directly, so I've logged docket <strong>${id}</strong> (3-day SLA) and am transferring you now.</p>`);
         escalateToHuman('Billing dispute / refund request', true);
         return;
       }
@@ -328,6 +352,7 @@
             <div class="info-row"><span>Caller Tune Plus (VAS)</span><span>₹49.00</span></div>
             <div class="info-row"><span>GST (18%)</span><span>₹98.64</span></div>
           </div>
+          <button type="button" onclick="escalateToHuman('Need support agent help with bill')" class="btn-inline">Need help? Connect to Support Agent</button>
         `);
         return;
       }
@@ -339,6 +364,7 @@
         addMessage('bot', `
           <p>There is an active outage in <strong>Pune</strong> (26 hrs). Estimated fix: <strong>6:30 PM today</strong>.</p>
           <p class="muted">Docket: <strong>${id}</strong> · Because it exceeded 24h, TRAI rules automatically apply a proportional rental rebate to your next bill.</p>
+          <button type="button" onclick="escalateToHuman('Network outage follow-up')" class="btn-inline">Connect to Support Agent</button>
         `);
         return;
       }
@@ -353,7 +379,7 @@
               <div><strong>TN Unlimited ₹699</strong></div>
               <div class="muted">150 GB · ₹699/mo + 18% GST</div>
             </div>
-            <button type="button" onclick="applyPlan('TN Unlimited ₹699')" class="btn-inline btn-inline-primary">Upgrade</button>
+            <button type="button" onclick="applyPlan('TN Unlimited ₹699')" class="btn-inline btn-inline-primary" style="margin-top:0;">Upgrade</button>
           </div>
         `);
         return;
@@ -364,7 +390,7 @@
         addLog('VAS Check', 'Enforcing 155223 stop SLA & 3rd-party gateway for paid add-ons.');
         addMessage('bot', `
           <p>Active add-on: <strong>Caller Tune Plus (₹49/mo)</strong> — ${state.vasActive ? 'Active' : 'Stopping (<4 hrs)'}.</p>
-          <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:6px;">
+          <div style="display:flex;flex-wrap:wrap;gap:8px;">
             ${state.vasActive ? `<button type="button" onclick="stopVas()" class="btn-inline btn-inline-danger">Stop VAS (155223)</button>` : ''}
             <button type="button" onclick="openVasModal()" class="btn-inline">Add Roaming Pack</button>
           </div>
@@ -374,23 +400,30 @@
 
       state.loops = state.lastIntent === 'unknown' ? state.loops + 1 : 1;
       state.lastIntent = 'unknown';
-      addLog('Help Check', `No verified match in approved help pages (loop ${state.loops}/2).`);
+      addLog('Help Check', `Unable to resolve from approved help pages (attempt ${state.loops}/2).`);
       if (state.loops >= 2) {
-        escalateToHuman('Auto-escalated after 2 unclear turns');
+        addMessage('bot', `<p>I'm unable to resolve this automatically, so I'm transferring you to a TeleNova support agent now.</p>`);
+        escalateToHuman('Unable to resolve after 2 attempts', true);
         return;
       }
-      addMessage('bot', `<p>I don't have a verified answer for that and won't guess. Ask about your <strong>bill</strong>, <strong>outage</strong>, <strong>plan</strong>, or <strong>VAS</strong>—or click <strong>Talk to Human</strong>.</p>`);
+      addMessage('bot', `
+        <p>I wasn't able to find a verified answer for that issue, and I won't guess.</p>
+        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">
+          <button type="button" onclick="escalateToHuman('Bot unable to resolve customer issue')" class="btn-inline btn-inline-warn" style="margin-top:0;">Connect to Support Agent</button>
+          <span class="muted">or ask about bill, outage, plan, or VAS</span>
+        </div>
+      `);
     }
 
     function applyPlan(name) {
-      if (state.escalated) return;
+      if (state.connecting || state.agentConnected) return;
       state.plan = name;
       addLog('SMS Notice', `Plan changed to ${name}; written tariff summary SMS sent.`);
       addMessage('bot', `<p>Done! Switched to <strong>${esc(name)}</strong>. A written tariff summary has been sent via SMS &amp; email per TRAI rules.</p>`);
     }
 
     function stopVas() {
-      if (state.escalated) return;
+      if (state.connecting || state.agentConnected) return;
       state.vasActive = false;
       addLog('VAS 155223', 'Caller Tune Plus stop triggered (4h SLA).');
       addMessage('bot', `<p><strong>Caller Tune Plus</strong> will stop within <strong>4 hours</strong> via shortcode 155223, with no further charges.</p>`);
@@ -412,16 +445,51 @@
     }
 
     function escalateToHuman(reason, silent = false) {
-      state.escalated = true;
+      if (state.connecting || state.agentConnected) return;
       const id = issueDocket(reason);
-      addLog('Warm Handoff', `${reason}. Context & summary sent to human desk.`);
-      if (!silent) {
-        if (state.mode === 'day') {
-          addMessage('bot', `<p>Connecting you to a specialist now (<strong>~2 min wait</strong>) with docket <strong>${id}</strong> and your chat summary—no need to repeat yourself.</p>`);
-        } else {
-          addMessage('bot', `<p>Live agents return at <strong>6:00 AM IST</strong>. I've booked a priority morning callback under docket <strong>${id}</strong> with your full context.</p>`);
-        }
+      addLog('Warm Handoff', `${reason}. Context & summary sent to support desk.`);
+
+      if (state.mode === 'night') {
+        state.agentConnected = true;
+        document.getElementById('headerBadge').textContent = 'Callback Booked';
+        document.getElementById('headerBadge').className = 'pill-warn';
+        document.getElementById('statusLine').textContent = 'Support agent callback booked for 6:00 AM IST';
+        addMessage('bot', `<p>Live support agents return at <strong>6:00 AM IST</strong>. I've booked a priority morning callback under docket <strong>${id}</strong> with your full context.</p>`);
+        return;
       }
+
+      state.connecting = true;
+      document.getElementById('headerBadge').textContent = 'Connecting…';
+      document.getElementById('headerBadge').className = 'pill-warn';
+      document.getElementById('statusLine').textContent = `Connecting to TeleNova support agent… (${id})`;
+      document.getElementById('humanBtn').disabled = true;
+
+      const cardEl = addMessage('bot', `
+        <div class="status-line" style="color: var(--warn-fg);">
+          <span class="dot dot-warn"></span>
+          <span>Connecting to a Support Agent…</span>
+        </div>
+        <p class="muted">Reason: ${esc(reason)} · Docket: <strong>${id}</strong> · Sending your summary so you don't repeat yourself.</p>
+      `);
+
+      state.connectTimer = setTimeout(() => {
+        state.connecting = false;
+        state.agentConnected = true;
+        document.getElementById('headerAvatar').textContent = 'PS';
+        document.getElementById('headerTitle').textContent = 'Priya Sharma';
+        document.getElementById('headerBadge').textContent = 'Support Agent';
+        document.getElementById('headerBadge').className = 'pill-agent';
+        document.getElementById('statusLine').textContent = `Connected · MH & Goa Support Desk · Docket ${id}`;
+        addLog('Agent Connected', `Priya Sharma joined session under docket ${id}.`);
+
+        cardEl.querySelector('.bubble-bot').innerHTML = `
+          <div class="status-line" style="color: var(--ok-fg);">
+            <span class="dot dot-ok"></span>
+            <span>Connected to Support Agent: Priya Sharma</span>
+          </div>
+          <p>Hi! I've received your chat summary and docket <strong>${id}</strong> (${esc(reason)}). I'm reviewing your account now—feel free to share any extra details below.</p>
+        `;
+      }, 1400);
     }
 
     function escalateToAppellate() {
@@ -434,13 +502,15 @@
     }
 
     function resetChat() {
+      if (state.connectTimer) clearTimeout(state.connectTimer);
       state.plan = 'TN Freedom ₹499';
       state.vasActive = true;
       state.negTurns = 0;
       state.loops = 0;
       state.lastIntent = null;
       state.blocked = 0;
-      state.escalated = false;
+      state.connecting = false;
+      state.agentConnected = false;
       state.docketId = null;
       state.appealed = false;
 
@@ -449,6 +519,14 @@
       document.getElementById('footerDocket').textContent = 'None';
       document.getElementById('footerBlocked').textContent = '0';
       document.getElementById('docketActionRow').classList.add('hidden');
+      document.getElementById('headerAvatar').textContent = 'TN';
+      document.getElementById('headerTitle').textContent = 'TeleNova Care';
+      document.getElementById('headerBadge').textContent = 'AI';
+      document.getElementById('headerBadge').className = 'pill-ai';
+      document.getElementById('humanBtn').disabled = false;
+      document.getElementById('statusLine').textContent = state.mode === 'day'
+        ? 'MH & Goa · Support agents live (6 AM–10 PM)'
+        : 'MH & Goa · Overnight AI (Callbacks at 6 AM)';
 
       addLog('Init', 'AI disclosure shown; approved MH & Goa help pages active.');
       addMessage('bot', `<p><strong>Namaste!</strong> I'm TeleNova's AI assistant. How can I help with your postpaid account today?</p>`);
